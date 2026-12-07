@@ -322,7 +322,7 @@
 
       const desc = document.createElement('p');
       desc.className = 'settings-description';
-      desc.textContent = `${groupsDef[currentTab] || currentTab} の設定項目です。画像はアップロードするとURLが自動入力されます。`;
+      desc.textContent = `${groupsDef[currentTab] || currentTab}の設定項目です。画像はアップロードするとURLが自動入力されます。`;
       root.appendChild(desc);
 
       const form = document.createElement('form');
@@ -692,7 +692,7 @@
     openEditor: (id) => Admin.editors.openNews(id),
     getSearchableText: (item) => `${item.title || ''} ${item.content || ''}`,
     columns: [
-      { label: 'タイトル', key: 'title', width: '40%', render: (item) => `<span class="font-bold text-gray-700">${utils.escapeHtml(item.title || '(無題)')}</span>` },
+      { label: 'タイトル', key: 'title', width: '40%', render: (item) => `<span class="font-bold text-gray-700">${utils.escapeHtml(item.title || '（無題）')}</span>` },
       { label: 'カテゴリ', key: 'category', render: (item) => `<span class="badge">${utils.escapeHtml(item.category || '未分類')}</span>` },
       { label: '隊', key: 'unit', render: (item) => item.unit ? `<span class="badge blue">${utils.escapeHtml(utils.labelizeUnit(item.unit))}</span>` : '-' },
       { label: '公開日', key: 'created_at', render: (item) => utils.formatDate(item.created_at) },
@@ -707,7 +707,7 @@
     openEditor: (id) => Admin.editors.openActivity(id),
     getSearchableText: (item) => `${item.title || ''} ${item.content || ''}`,
     columns: [
-      { label: 'タイトル', key: 'title', width: '40%', render: (item) => `<span class="font-bold text-gray-700">${utils.escapeHtml(item.title || '(無題)')}</span>` },
+      { label: 'タイトル', key: 'title', width: '40%', render: (item) => `<span class="font-bold text-gray-700">${utils.escapeHtml(item.title || '（無題）')}</span>` },
       { label: 'カテゴリ', key: 'category', render: (item) => `<span class="badge">${utils.escapeHtml(item.category || '未分類')}</span>` },
       { label: '隊', key: 'unit', render: (item) => item.unit ? `<span class="badge blue">${utils.escapeHtml(utils.labelizeUnit(item.unit))}</span>` : '-' },
       { label: '実施日', key: 'activity_date', render: (item) => utils.formatDate(item.activity_date || item.created_at) },
@@ -717,8 +717,8 @@
   // ---- Registry ----
   views.registry = {
     'dashboard': { title: 'ダッシュボード', subtitle: 'サイトの概況', render: renderDashboardView },
-    'news': { title: 'お知らせ', subtitle: 'ニュースの管理', render: createListView(newsViewConfig) },
-    'activities': { title: '活動記録', subtitle: '活動レポートの管理', render: createListView(activitiesViewConfig) },
+    'news': { title: 'お知らせ', subtitle: 'お知らせの管理', render: createListView(newsViewConfig) },
+    'activities': { title: '活動記録', subtitle: '活動記録の管理', render: createListView(activitiesViewConfig) },
     'settings': { title: 'サイト設定', subtitle: 'サイト全体・ブランドの設定', render: renderSettingsView, adminOnly: true },
     'users': { title: 'ユーザー管理', subtitle: '管理者・編集者の管理', render: renderUsersView, adminOnly: true },
     'audit-logs': { title: 'セキュリティログ', subtitle: '操作履歴の確認', render: renderAuditLogsView, adminOnly: true },
@@ -778,8 +778,8 @@
           <div class="card" style="margin-top:1rem;">
             <h3>権限について</h3>
             <ul style="margin-left:1rem;line-height:1.8;">
-              <li><strong>管理者 (admin)</strong>：すべての機能にアクセス可能（設定変更、バックアップ、ユーザー管理を含む）</li>
-              <li><strong>編集者 (editor)</strong>：お知らせ・活動記録の作成・編集のみ可能</li>
+              <li><strong>管理者（admin）</strong>：すべての機能にアクセス可能（設定変更、バックアップ、ユーザー管理を含む）</li>
+              <li><strong>編集者（editor）</strong>：お知らせ・活動記録の作成・編集のみ可能</li>
             </ul>
           </div>
         </div>
@@ -826,7 +826,7 @@
         </div>
         <div class="modal-body">
           <p>ユーザー <strong>${utils.escapeHtml(username)}</strong> を削除してもよろしいですか？</p>
-          <p style="margin-top:0.5rem;color:#666;font-size:0.9em;">この操作は取り消すことができません。</p>
+          <p style="margin-top:0.5rem;color:#666;font-size:0.9em;">この操作は取り消せません。</p>
         </div>
         <div class="form-actions">
           <button type="button" class="btn-ghost modal-cancel">キャンセル</button>
@@ -948,7 +948,7 @@
         const root = document.getElementById('view-root');
         if (root) renderUsersView(root);
       } catch (e) {
-        utils.showToast(`エラー: ${e.message} `, 'error');
+        utils.showToast(`エラー: ${e.message}`, 'error');
       }
     });
   }

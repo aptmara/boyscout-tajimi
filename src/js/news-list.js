@@ -156,7 +156,7 @@ class NewsDashboard extends BaseListDashboard {
     const imgHtml = hasImage
       ? `<img src="${escapeHTML(news.image_urls[0])}" alt="${escapeHTML(news.title || '')}" class="w-full h-48 sm:h-full object-cover transition-transform duration-500 hover:scale-105" loading="lazy">`
       : `<div class="w-full h-48 sm:h-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
-           <span class="text-white text-2xl font-bold opacity-80">${escapeHTML(news.category || 'NEWS')}</span>
+           <span class="text-white text-2xl font-bold opacity-80">${escapeHTML(news.category || 'お知らせ')}</span>
          </div>`;
 
     return `
@@ -208,7 +208,7 @@ function resolveNewsAccentTheme(item) {
   const base = {
     color: '#0ea5e9',
     icon: 'megaphone',
-    typeLabel: 'ニュース',
+    typeLabel: 'お知らせ',
     iconBg: 'rgba(14, 165, 233, 0.16)',
     badgeBg: 'rgba(191, 219, 254, 0.7)',
     badgeColor: '#1d4ed8',
@@ -256,8 +256,8 @@ async function loadDynamicNewsDetail() {
     const normalized = d.normalizeItem(news);
     // Note: 本来はnormalizeItemをstaticにするかutilsに分けるべきだが、今回は簡易対応
 
-    if (breadcrumbTitle) breadcrumbTitle.textContent = normalized.title || 'ニュース';
-    if (pageTitle) pageTitle.textContent = `${normalized.title || 'ニュース詳細'} - 多治見第1団`;
+    if (breadcrumbTitle) breadcrumbTitle.textContent = normalized.title || 'お知らせ';
+    if (pageTitle) pageTitle.textContent = `${normalized.title || 'お知らせ詳細'} | ボーイスカウト多治見第一団`;
 
     articleContainer.innerHTML = buildNewsDetailTemplate(normalized);
     enhanceNewsArticle(articleContainer, normalized);
@@ -307,7 +307,7 @@ function buildNewsDetailTemplate(item) {
           </div>
           <div class="prose max-w-none prose-lg leading-relaxed">${item.content || ''}</div>
           <div>
-            <a href="${backLink}" class="return-link">← ニュース一覧へ戻る</a>
+            <a href="${backLink}" class="return-link">← お知らせ一覧へ戻る</a>
           </div>
         </div>
         <aside class="activity-toc-sticky space-y-5 hidden lg:block">

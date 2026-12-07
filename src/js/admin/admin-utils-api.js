@@ -31,12 +31,12 @@
     escapeAttribute(value) { return utils.escapeHtml(value).replace(/`/g, '&#96;'); },
     debounce(fn, wait = 200) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); }; },
     labelizeUnit(unit) {
-      const unitLabels = { beaver: 'ビーバー', cub: 'カブ', boy: 'ボーイ', venture: 'ベンチャー', rover: 'ローバー' };
-      return unitLabels[unit] || unit || '?';
+      const unitLabels = { all: '団全体', beaver: 'ビーバー隊', cub: 'カブ隊', boy: 'ボーイ隊', venture: 'ベンチャー隊', rover: 'ローバー隊' };
+      return unitLabels[unit] || unit || '-';
     },
     formatDate(value) {
-      if (!value) return '?';
-      try { const dt = new Date(value); if (Number.isNaN(dt.getTime())) return '?'; return dt.toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }); } catch { return '?'; }
+      if (!value) return '-';
+      try { const dt = new Date(value); if (Number.isNaN(dt.getTime())) return '-'; return dt.toLocaleDateString('ja-JP', { year: 'numeric', month: 'short', day: 'numeric' }); } catch { return '-'; }
     },
     showToast(message, variant = 'success') {
       const stack = document.getElementById('toast-stack'); if (!stack) return;

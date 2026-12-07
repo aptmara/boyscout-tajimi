@@ -31,7 +31,7 @@ function resolveNewsAccentTheme(category) {
   const base = {
     color: '#0ea5e9',
     icon: ICONS.megaphone,
-    typeLabel: 'ニュース',
+    typeLabel: 'お知らせ',
     iconBg: 'rgba(14, 165, 233, 0.16)',
     badgeBg: 'rgba(191, 219, 254, 0.7)',
     badgeColor: '#1d4ed8',

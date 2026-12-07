@@ -10,7 +10,7 @@
     bd.className = 'lb-backdrop';
     bd.innerHTML = `
       <div class="lb-frame">
-        <img id="lb-img" class="lb-img" alt="preview">
+        <img id="lb-img" class="lb-img" alt="拡大画像">
         <button id="lb-prev" class="lb-prev" aria-label="前へ">◀</button>
         <button id="lb-next" class="lb-next" aria-label="次へ">▶</button>
         <button id="lb-close" class="lb-close" aria-label="閉じる">✕</button>

@@ -182,17 +182,17 @@ if (useSqlite) {
     // SQLite用：site_settings初期データ挿入
     console.log('[Startup] Seeding site_settings...');
     const initialSettings = [
-      ['contact_address', '〒507-0017 岐阜県多治見市長瀬町２４番地の３１', 'フッターや連絡先ページに表示する住所'],
+      ['contact_address', '〒507-0017 岐阜県多治見市長瀬町24番地の31', 'フッターや連絡先ページに表示する住所'],
       ['contact_phone', '0572-XX-XXXX', 'フッターや連絡先ページに表示する代表電話番号'],
       ['contact_email', 'tajimi1@gifu.scout.jp', 'フッターや連絡先ページに表示するメールアドレス'],
       ['contact_person_name', '団委員長', '問い合わせ担当者名'],
       ['contact_secondary_phone', '', '問い合わせ用電話番号（担当者直通など）'],
       ['contact_map_embed_html', '', 'Google Maps埋め込みHTML'],
-      ['leader_beaver', '（設定なし）', 'ビーバー隊リーダー名'],
-      ['leader_cub', '（設定なし）', 'カブ隊リーダー名'],
+      ['leader_beaver', '（設定なし）', 'ビーバー隊隊長名'],
+      ['leader_cub', '（設定なし）', 'カブ隊隊長名'],
       ['leader_boy', '（設定なし）', 'ボーイ隊隊長名'],
       ['leader_venture', '（設定なし）', 'ベンチャー隊隊長名'],
-      ['leader_rover', '（設定なし）', 'ローバー隊アドバイザー名'],
+      ['leader_rover', '（設定なし）', 'ローバー隊隊長名'],
       ['privacy_contact_person', '団委員長', 'プライバシーポリシー担当者'],
       ['privacy_contact_phone', '', 'プライバシー担当電話番号'],
       ['privacy_contact_email', '', 'プライバシー担当メールアドレス'],
@@ -372,17 +372,17 @@ if (useSqlite) {
       // 5-5) Initial data
       await client.query(`
         INSERT INTO site_settings (key, value, description) VALUES
-          ('contact_address', '〒507-0017 岐阜県多治見市長瀬町２４番地の３１', 'フッターや連絡先ページに表示する住所'),
+          ('contact_address', '〒507-0017 岐阜県多治見市長瀬町24番地の31', 'フッターや連絡先ページに表示する住所'),
           ('contact_phone', '0572-XX-XXXX', 'フッターや連絡先ページに表示する代表電話番号'),
           ('contact_email', 'tajimi1@gifu.scout.jp', 'フッターや連絡先ページに表示するメールアドレス'),
           ('contact_person_name', '団委員長', '問い合わせ担当者名'),
           ('contact_secondary_phone', '', '問い合わせ用電話番号（担当者直通など）'),
           ('contact_map_embed_html', '', 'Google Maps埋め込みHTML'),
-          ('leader_beaver', '（設定なし）', 'ビーバー隊リーダー名'),
-          ('leader_cub', '（設定なし）', 'カブ隊リーダー名'),
+          ('leader_beaver', '（設定なし）', 'ビーバー隊隊長名'),
+          ('leader_cub', '（設定なし）', 'カブ隊隊長名'),
           ('leader_boy', '（設定なし）', 'ボーイ隊隊長名'),
           ('leader_venture', '（設定なし）', 'ベンチャー隊隊長名'),
-          ('leader_rover', '（設定なし）', 'ローバー隊アドバイザー名'),
+          ('leader_rover', '（設定なし）', 'ローバー隊隊長名'),
           ('privacy_contact_person', '団委員長', 'プライバシーポリシー担当者'),
           ('privacy_contact_phone', '', 'プライバシー担当電話番号'),
           ('privacy_contact_email', '', 'プライバシー担当メールアドレス'),

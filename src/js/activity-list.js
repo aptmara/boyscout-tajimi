@@ -273,7 +273,7 @@ function buildActivityDetailTemplate(item) {
     <div class="mt-8">
       <a href="${backLink}" class="return-link">← 一覧へ戻る</a>
     </div>
-    <div id="lightbox" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center"><img id="lightbox-img" class="max-w-5xl max-h-[80vh] rounded-lg" alt="preview"><button id="lightbox-close" class="absolute top-4 right-4 text-white text-2xl">×</button></div>
+    <div id="lightbox" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center"><img id="lightbox-img" class="max-w-5xl max-h-[80vh] rounded-lg" alt="拡大画像"><button id="lightbox-close" aria-label="閉じる" class="absolute top-4 right-4 text-white text-2xl">×</button></div>
   `;
 }
 

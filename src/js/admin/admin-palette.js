@@ -23,9 +23,9 @@
     updateItems() {
       const items = [];
       const views = Admin.views?.registry || {};
-      Object.entries(views).forEach(([key, view]) => { items.push({ type: 'view', key, label: view.title, sub: view.subtitle, icon: '??' }); });
-      const news = state.cache.news || []; news.slice(0, 50).forEach((item) => { items.push({ type: 'news', key: item.id, label: item.title || '(無題のお知らせ)', sub: 'お知らせを編集', icon: '??' }); });
-      const activities = state.cache.activities || []; activities.slice(0, 50).forEach((item) => { items.push({ type: 'activity', key: item.id, label: item.title || '(無題の活動)', sub: '活動を編集', icon: '??' }); });
+      Object.entries(views).forEach(([key, view]) => { items.push({ type: 'view', key, label: view.title, sub: view.subtitle, icon: '📄' }); });
+      const news = state.cache.news || []; news.slice(0, 50).forEach((item) => { items.push({ type: 'news', key: item.id, label: item.title || '（無題のお知らせ）', sub: 'お知らせを編集', icon: '📰' }); });
+      const activities = state.cache.activities || []; activities.slice(0, 50).forEach((item) => { items.push({ type: 'activity', key: item.id, label: item.title || '（無題の活動記録）', sub: '活動記録を編集', icon: '🎒' }); });
       state.palette.items = items; this.filter(this.input?.value || '');
     },
     filter(query) {

@@ -99,7 +99,7 @@ module.exports = {
         'unit_cub_leader_photo_url': { group: 'CUB', type: 'image', label: 'リーダー顔写真' },
         'unit_boy_leader_photo_url': { group: 'BOY', type: 'image', label: 'リーダー顔写真' },
         'unit_venture_leader_photo_url': { group: 'VENTURE', type: 'image', label: 'リーダー顔写真' },
-        'unit_rover_leader_photo_url': { group: 'ROVER', type: 'image', label: 'アドバイザー顔写真' },
+        'unit_rover_leader_photo_url': { group: 'ROVER', type: 'image', label: 'リーダー顔写真' },
 
         'unit_beaver_leader_message': { group: 'BEAVER', type: 'text', label: 'リーダーメッセージ' },
         'unit_cub_leader_message': { group: 'CUB', type: 'text', label: 'リーダーメッセージ' },
@@ -124,8 +124,8 @@ module.exports = {
         // LEADERS（各隊リーダー名）
         'leader_beaver': { group: 'BEAVER', type: 'text', label: 'ビーバー隊隊長名' },
         'leader_cub': { group: 'CUB', type: 'text', label: 'カブ隊隊長名' },
-        'leader_boy': { group: 'BOY', type: 'text', label: '隊長名' },
-        'leader_venture': { group: 'VENTURE', type: 'text', label: '隊長名' },
+        'leader_boy': { group: 'BOY', type: 'text', label: 'ボーイ隊隊長名' },
+        'leader_venture': { group: 'VENTURE', type: 'text', label: 'ベンチャー隊隊長名' },
         'leader_rover': { group: 'ROVER', type: 'text', label: 'ローバー隊隊長名' },
 
         // PRIVACY

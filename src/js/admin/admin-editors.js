@@ -57,13 +57,13 @@
         <div class="form-group full-width"><label>本文</label><textarea id="news-content" required class="textarea" rows="8"></textarea></div>
         
         <div class="form-group full-width">
-          <label>画像URL (1行に1つ・Google Drive対応)</label>
+          <label>画像URL（1行に1つ・Google Drive対応）</label>
           <textarea id="news-images" class="textarea" rows="3" placeholder="https://..."></textarea>
           <div id="news-images-preview" class="image-preview-container mt-2"></div>
         </div>
 
-        <div class="form-group"><label>カテゴリー</label><input type="text" id="news-category" class="input" placeholder="未分類"></div>
-        <div class="form-group"><label>隊</label><select id="news-unit" class="select"><option value="">(指定なし)</option></select></div>
+        <div class="form-group"><label>カテゴリ</label><input type="text" id="news-category" class="input" placeholder="未分類"></div>
+        <div class="form-group"><label>隊</label><select id="news-unit" class="select"><option value="">（指定なし）</option></select></div>
         <div class="form-group full-width"><label>タグ（複数選択可）</label><select id="news-tags" class="select" multiple size="5"></select></div>
         
         <div class="editor-actions full-width">
@@ -95,7 +95,7 @@
 
       try {
         const units = JSON.parse(settings.units_json || '[]');
-        unitSelect.innerHTML = '<option value="">(指定なし)</option>' + (Array.isArray(units) ? units.map(u => `<option value="${utils.escapeHtml(u.slug)}">${utils.escapeHtml(u.label || u.slug)}</option>`).join('') : '');
+        unitSelect.innerHTML = '<option value="">（指定なし）</option>' + (Array.isArray(units) ? units.map(u => `<option value="${utils.escapeHtml(u.slug)}">${utils.escapeHtml(u.label || u.slug)}</option>`).join('') : '');
         const tags = JSON.parse(settings.news_tags_json || '[]');
         tagsSelect.innerHTML = (Array.isArray(tags) ? tags.map(t => `<option value="${utils.escapeHtml(t.slug)}">${utils.escapeHtml(t.label || t.slug)}</option>`).join('') : '');
       } catch { }
@@ -168,13 +168,13 @@
         <div class="form-group full-width"><label>本文</label><textarea id="act-content" required class="textarea" rows="8"></textarea></div>
         
         <div class="form-group full-width">
-          <label>画像URL (1行に1つ・Google Drive対応)</label>
+          <label>画像URL（1行に1つ・Google Drive対応）</label>
           <textarea id="act-images" class="textarea" rows="3" placeholder="https://..."></textarea>
           <div id="act-images-preview" class="image-preview-container mt-2"></div>
         </div>
 
-        <div class="form-group"><label>カテゴリー</label><input type="text" id="act-category" class="input" placeholder="未分類"></div>
-        <div class="form-group"><label>隊</label><select id="act-unit" class="select"><option value="">(指定なし)</option></select></div>
+        <div class="form-group"><label>カテゴリ</label><input type="text" id="act-category" class="input" placeholder="未分類"></div>
+        <div class="form-group"><label>隊</label><select id="act-unit" class="select"><option value="">（指定なし）</option></select></div>
         <div class="form-group"><label>タグ（複数選択可）</label><select id="act-tags" class="select" multiple size="5"></select></div>
         <div class="form-group"><label>活動日</label><input type="date" id="act-date" class="input"></div>
         
@@ -205,7 +205,7 @@
 
       try {
         const units = JSON.parse(settings.units_json || '[]');
-        unitSelect.innerHTML = '<option value="">(指定なし)</option>' + (Array.isArray(units) ? units.map(u => `<option value="${utils.escapeHtml(u.slug)}">${utils.escapeHtml(u.label || u.slug)}</option>`).join('') : '');
+        unitSelect.innerHTML = '<option value="">（指定なし）</option>' + (Array.isArray(units) ? units.map(u => `<option value="${utils.escapeHtml(u.slug)}">${utils.escapeHtml(u.label || u.slug)}</option>`).join('') : '');
         const tags = JSON.parse(settings.activity_tags_json || '[]');
         tagsSelect.innerHTML = (Array.isArray(tags) ? tags.map(t => `<option value="${utils.escapeHtml(t.slug)}">${utils.escapeHtml(t.label || t.slug)}</option>`).join('') : '');
       } catch { }

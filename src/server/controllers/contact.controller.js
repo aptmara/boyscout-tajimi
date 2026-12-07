@@ -14,24 +14,24 @@ const handleContactForm = async (req, res) => {
 
   const errors = {};
   if (!trimmedName) {
-    errors.name = 'お名前を入力してください';
+    errors.name = 'お名前を入力してください。';
   }
 
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!trimmedEmail) {
-    errors.email = 'メールアドレスを入力してください';
+    errors.email = 'メールアドレスを入力してください。';
   } else if (!emailPattern.test(trimmedEmail)) {
-    errors.email = '有効なメールアドレスを入力してください';
+    errors.email = '有効なメールアドレスを入力してください。';
   }
 
   if (!trimmedMessage) {
-    errors.message = 'お問い合わせ内容を入力してください';
+    errors.message = 'お問い合わせ内容を入力してください。';
   }
 
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({
       error: 'validation_error',
-      message: '入力内容を確認してください',
+      message: '入力内容をご確認ください。',
       details: errors,
     });
   }
@@ -70,7 +70,7 @@ const handleContactForm = async (req, res) => {
     // If DB fails, we should probably stop and return error.
     return res.status(500).json({
       error: 'db_error',
-      message: 'サーバーエラーが発生しました',
+      message: 'サーバーエラーが発生しました。',
     });
   }
 

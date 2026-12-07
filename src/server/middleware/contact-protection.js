@@ -94,7 +94,7 @@ function contactRateLimiter(req, res, next) {
         console.warn(`[RateLimit] 長期制限超過: IP=${clientIP}, count=${data.timestamps.length}`);
         return res.status(429).json({
             error: 'rate_limit_exceeded',
-            message: '本日の送信回数の上限に達しました。明日以降に再度お試しください。',
+            message: '1時間あたりの送信回数の上限に達しました。しばらく時間をおいてから再度お試しください。',
             retryAfter: Math.ceil((RATE_LIMIT_CONFIG.longWindow - (now - data.timestamps[0])) / 1000)
         });
     }

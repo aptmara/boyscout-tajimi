@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (result.details.email && emailError) emailError.classList.remove('hidden');
                     if (result.details.message && messageError) messageError.classList.remove('hidden');
                 }
-                throw new Error(result.message || '送信中にエラーが発生しました');
+                throw new Error(result.message || '送信中にエラーが発生しました。');
             }
         } catch (error) {
             console.error('Contact form error:', error);

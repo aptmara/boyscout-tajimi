@@ -12,8 +12,8 @@
         <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 space-y-6" id="activity-filter-panel">
             <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <p class="text-lg font-semibold text-gray-800">目的の情報へ素早くアクセス</p>
-                    <p class="text-sm text-gray-500">カテゴリやタグ、キーワードを自由に組み合わせて活動を探せます。</p>
+                    <p class="text-lg font-semibold text-gray-800">目的の活動報告をすばやく検索</p>
+                    <p class="text-sm text-gray-500">カテゴリやタグ、キーワードを組み合わせて活動報告を探せます。</p>
                 </div>
                 <button type="button" id="activity-reset-filters"
                     class="chip chip--ghost self-start md:self-center">条件をリセット</button>
@@ -34,7 +34,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">人気タグ</p>
                         <button type="button" id="activity-tag-mode-toggle" class="chip chip--outline text-xs"
-                            aria-pressed="false" aria-label="タグの組み合わせ方法を切り替え">タグ条件: OR</button>
+                            aria-pressed="false" aria-label="タグの組み合わせ方法を切り替え">タグ条件：OR</button>
                     </div>
                     <div id="activity-tag-bar" class="flex gap-2 overflow-x-auto pb-2 custom-scroll" role="list"></div>
                 </div>
@@ -69,7 +69,7 @@
 
             <div id="activity-active-filter-bar"
                 class="hidden flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
-                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">選択中:</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">適用中：</span>
                 <div id="activity-active-filters" class="flex flex-wrap gap-2"></div>
             </div>
         </div>
@@ -80,7 +80,7 @@
     <div class="container mx-auto px-6">
         <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-8">
             <div>
-                <h2 class="text-3xl font-bold text-gray-800">活動一覧</h2>
+                <h2 class="text-3xl font-bold text-gray-800">活動報告一覧</h2>
                 <p id="activity-results-count" class="text-sm text-gray-500">読み込み中...</p>
             </div>
             <div class="flex items-center gap-2 text-xs text-gray-500">
@@ -94,7 +94,7 @@
 
         <div id="activity-list-loading" class="flex items-center justify-center py-12">
             <span class="loading-spinner" aria-hidden="true"></span>
-            <span class="ml-3 text-sm text-gray-500">活動を読み込んでいます...</span>
+            <span class="ml-3 text-sm text-gray-500">活動報告を読み込んでいます...</span>
         </div>
 
         <div id="activity-log-container" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3"></div>
@@ -106,9 +106,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM8 8l6 6m0-6l-6 6"></path>
                 </svg>
-                <h3 class="text-2xl font-semibold text-gray-700 mb-2">活動報告が見つかりません</h3>
-                <p class="text-gray-500">申し訳ありませんが、現在の条件に一致する活動報告はありませんでした。</p>
-                <p class="text-sm mt-4">フィルター条件を変更するか、後日改めてご確認ください。</p>
+                <h3 class="text-2xl font-semibold text-gray-700 mb-2">該当する活動報告が見つかりませんでした</h3>
+                <p class="text-gray-500">条件を変更するか、別のキーワードをお試しください。</p>
+                <p class="text-sm mt-4">条件をリセットすると、すべての活動報告を再表示できます。</p>
             </div>
         </div>
 
@@ -116,7 +116,7 @@
             <button type="button" id="activity-load-more-button"
                 class="hidden chip chip--solid px-6 py-3 text-base">もっと見る</button>
         </div>
-        <div id="activity-list-end" class="hidden text-center text-sm text-gray-500 mt-6">すべての活動を表示しました</div>
+        <div id="activity-list-end" class="hidden text-center text-sm text-gray-500 mt-6">すべての活動報告を表示しました。</div>
         <div id="activity-load-more-sentinel" class="h-px w-full"></div>
     </div>
 </section>

@@ -311,10 +311,10 @@ class BaseListDashboard {
       this.activeFilters.appendChild(btn);
     };
 
-    if (this.state.search) addBadge(`検索: ${this.state.search}`, 'search');
-    if (this.state.category) addBadge(`カテゴリ: ${this.state.category}`, 'category');
-    if (this.state.unit) addBadge(`隊: ${this.state.unit}`, 'unit');
-    if (this.state.ym) addBadge(`年月: ${this.state.ym}`, 'ym');
+    if (this.state.search) addBadge(`検索：${this.state.search}`, 'search');
+    if (this.state.category) addBadge(`カテゴリ：${this.state.category}`, 'category');
+    if (this.state.unit) addBadge(`隊：${formatUnitLabel(this.state.unit)}`, 'unit');
+    if (this.state.ym) addBadge(`年月：${this.state.ym}`, 'ym');
     this.state.tags.forEach(tag => addBadge(`#${tag}`, 'tag', tag));
 
     if (this.activeFilters.children.length > 0) {
@@ -394,7 +394,7 @@ class BaseListDashboard {
   updateTagModeDisplay() {
     if (this.tagModeToggle) {
       const isAnd = this.state.tagMode === 'and';
-      this.tagModeToggle.textContent = `タグ条件: ${isAnd ? 'AND (全て含む)' : 'OR (いずれか含む)'}`;
+      this.tagModeToggle.textContent = `タグ条件：${isAnd ? 'AND（すべて含む）' : 'OR（いずれか含む）'}`;
       this.tagModeToggle.classList.toggle('chip--active', isAnd);
       this.tagModeToggle.classList.toggle('chip--outline', !isAnd);
     }

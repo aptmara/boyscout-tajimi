@@ -67,9 +67,9 @@ const shapeCardData = (item, type) => {
     if (item.unit) badges.push({ text: formatUnitLabel(item.unit), className: 'bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-green-200' });
 
     return {
-      imageUrl: pickFirstImage(item.image_urls, item.category || item.title || 'NEWS', '3B82F6'),
+      imageUrl: pickFirstImage(item.image_urls, item.category || item.title || 'お知らせ', '3B82F6'),
       altText: item.title,
-      placeholderText: item.category || 'NEWS',
+      placeholderText: item.category || 'お知らせ',
       dateText: item.created_at ? formatDateJP(item.created_at) : '',
       badges,
       title: item.title,
@@ -183,13 +183,13 @@ router.get('/activity/:id', async (req, res, next) => {
     };
 
     const seo = {
-      title: `${item.title} | 活動記録 | ボーイスカウト多治見第一団`,
+      title: `${item.title} | 活動報告 | ボーイスカウト多治見第一団`,
       description: buildSummary(item.content, 150),
-      keywords: '活動記録,キャンプ,野外活動,多治見,ボーイスカウト',
+      keywords: '活動報告,活動記録,キャンプ,野外活動,多治見,ボーイスカウト',
       robots: 'index, follow',
       canonical: `${siteSettings.seo_site_url}/activity/${id}`,
       ogType: 'article',
-      ogTitle: `${item.title} | 活動記録`,
+      ogTitle: `${item.title} | 活動報告`,
       ogImage: siteSettings.seo_og_image_url,
       twitterCard: 'summary_large_image',
       siteName: 'ボーイスカウト多治見第一団'
@@ -198,7 +198,7 @@ router.get('/activity/:id', async (req, res, next) => {
     // パンくずリスト
     const breadcrumbs = [
       { name: 'ホーム', url: '/' },
-      { name: '活動記録一覧', url: '/activity-log' }, // 一覧ページ
+      { name: '活動報告一覧', url: '/activity-log' },
       { name: item.title, url: `/activity/${id}` }
     ];
 
@@ -232,7 +232,7 @@ router.get('/about', (req, res) => {
 
 // 静的ページ用の汎用ルーター
 const staticPages = {
-  'activity-log': '活動記録',
+  'activity-log': '活動報告',
   'contact': 'お問い合わせ',
   'join': '入団案内',
   'news-list': 'お知らせ一覧',
