@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const archiver = require('archiver');
+const { ZipArchive } = require('archiver');
 const db = require('../database');
 const { logAudit, getClientIP } = require('../middleware/audit.middleware');
 
@@ -28,7 +28,7 @@ const downloadBackup = async (req, res) => {
 
   res.attachment(filename);
 
-  const archive = archiver('zip', {
+  const archive = new ZipArchive({
     zlib: { level: 9 } // 最高圧縮率
   });
 
