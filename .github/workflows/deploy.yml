@@ -70,6 +70,10 @@ jobs:
     name: 🚀 Deploy to VPS
     needs: build
     runs-on: ubuntu-latest
+    # 同じディレクトリを同時に書き換えないように、デプロイは1つずつ実行する
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
     steps:
       - name: 📥 コードをチェックアウト
         uses: actions/checkout@v7
@@ -275,13 +279,8 @@ jobs:
                 echo "   ✅ サーバー応答OK (HTTP $HTTP_STATUS)"
               else
                 echo "   ❌ サーバー応答エラー: HTTP $HTTP_STATUS"
-                echo "::group::📊 アプリケーションログ (直近50行)"
-                echo "--- Error Log ---"
-                pm2 logs boyscout-tajimi --lines 50 --err --nostream
-                echo ""
-                echo "--- Output Log ---"
-                pm2 logs boyscout-tajimi --lines 50 --out --nostream
-                echo "::endgroup::"
+                # アプリのログには個人情報が含まれることがあるため、公開ログには出さない
+                echo "   VPSで pm2 logs boyscout-tajimi --lines 50 を実行して原因を確認してください"
                 rollback
               fi
 
@@ -315,6 +314,14 @@ jobs:
               echo "DEPLOY_TIME=$DEPLOY_TIME" >> /tmp/deploy_env
               echo "NEW_COMMIT=$NEW_COMMIT" >> /tmp/deploy_env
           ENDSSH
+
+      - name: 🗄️ 日次バックアップの登録
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          # 失敗通知に使うWebhook URLは標準入力で渡し、VPS上では本人だけが読めるファイルに置く
+          printf '%s' "$DISCORD_WEBHOOK" | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o ConnectTimeout=30 \
+            "deploy@${{ secrets.VPS_HOST }}" 'bash -l /var/www/boyscout-tajimi/tools/install-daily-maintenance.sh'
 
       - name: ✅ 成功通知 (Discord)
         if: success()

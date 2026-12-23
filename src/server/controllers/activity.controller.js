@@ -1,6 +1,6 @@
 const db = require('../database.js');
 const { normalizeSlug, normalizeTags, normalizeUnits } = require('../utils/formatters.js');
-const { sanitizePayload } = require('../utils/simple-sanitizer.js');
+const { isAllowedImageUrl, sanitizePayload } = require('../utils/simple-sanitizer.js');
 const { getClientIP, withAuditTransaction } = require('../middleware/audit.middleware');
 
 const asyncHandler = (fn) => (req, res, next) =>
@@ -148,6 +148,9 @@ const createActivity = asyncHandler(async (req, res) => {
   const { title, content, category = null, unit = null, tags = [], activity_date = null, images = [] } = safeBody;
   if (!title || !content)
     return res.status(400).json({ error: 'Title and content are required' });
+  if (Array.isArray(images) && !images.every(isAllowedImageUrl)) {
+    return res.status(400).json({ error: '画像URLは https:// または /uploads/ で始まるものを指定してください。' });
+  }
 
   const urls = Array.isArray(images) ? images : [];
   const uni = normalizeUnits(unit);
@@ -178,6 +181,9 @@ const updateActivity = asyncHandler(async (req, res) => {
   const { title, content, category, unit, tags, activity_date, images } = safeBody;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
+  }
+  if (Array.isArray(images) && !images.every(isAllowedImageUrl)) {
+    return res.status(400).json({ error: '画像URLは https:// または /uploads/ で始まるものを指定してください。' });
   }
 
   const updates = {

@@ -1,7 +1,7 @@
 const db = require('../database.js');
 const News = require('../models/news.model');
 const { normalizeSlug, normalizeTags, normalizeUnits } = require('../utils/formatters.js');
-const { sanitizePayload } = require('../utils/simple-sanitizer.js');
+const { isAllowedImageUrl, sanitizePayload } = require('../utils/simple-sanitizer.js');
 const { getClientIP, withAuditTransaction } = require('../middleware/audit.middleware');
 
 // Utility to wrap async route handlers and catch errors
@@ -61,6 +61,9 @@ const createNews = asyncHandler(async (req, res) => {
   const { title, content, images = [], category = null, unit = null, tags = [] } = safeBody;
   if (!title || !content)
     return res.status(400).json({ error: 'Title and content are required' });
+  if (Array.isArray(images) && !images.every(isAllowedImageUrl)) {
+    return res.status(400).json({ error: '画像URLは https:// または /uploads/ で始まるものを指定してください。' });
+  }
 
   const urls = Array.isArray(images) ? images : [];
   const uni = normalizeUnits(unit);
@@ -92,6 +95,9 @@ const updateNews = asyncHandler(async (req, res) => {
   const { title, content, images, category, unit, tags } = safeBody;
   if (!title || !content) {
     return res.status(400).json({ error: 'Title and content are required' });
+  }
+  if (Array.isArray(images) && !images.every(isAllowedImageUrl)) {
+    return res.status(400).json({ error: '画像URLは https:// または /uploads/ で始まるものを指定してください。' });
   }
 
   const updates = {

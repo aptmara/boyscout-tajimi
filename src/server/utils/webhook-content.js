@@ -1,5 +1,6 @@
 const imageDownloader = require('./imageDownloader');
 const { convertWordToHtml } = require('./word-to-html');
+const { escapeHtml, isAllowedImageUrl } = require('./simple-sanitizer');
 const { WordImportError, convertExcelToHtml, convertPdfToHtml } = require('./document-import');
 
 // ファイル添付（Base64）のキーと変換関数
@@ -52,7 +53,7 @@ async function buildWebhookArticle(safeBody, deps = {}) {
     (match, indexStr, rest) => {
       const index = parseInt(indexStr, 10);
       if (index >= 0 && index < imgs.length) {
-        return `<img src="${imgs[index]}"${rest}>`;
+        return `<img src="${escapeHtml(imgs[index])}"${rest}>`;
       }
       // インデックス範囲外の場合はプレースホルダーを削除
       return '';

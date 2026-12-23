@@ -300,7 +300,7 @@ function generateFullJsonLD(path, siteSettings = {}, dynamicBreadcrumbs = null) 
     return JSON.stringify({
         "@context": "https://schema.org",
         "@graph": graph
-    }, null, 2);
+    }, null, 2).replace(/</g, '\\u003c'); // </script> で閉じられるのを防ぐ
 }
 
 module.exports = {

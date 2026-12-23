@@ -4,6 +4,19 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 
+file=""
+finish() {
+  local status=$?
+  [[ -z "$file" ]] || rm -f -- "$file.tmp"
+  local webhook="$HOME/.config/boyscout-tajimi/discord-webhook"
+  if [[ "$status" != 0 && -s "$webhook" ]]; then
+    # URLをプロセス一覧に出さないように、設定として標準入力から渡す
+    printf 'url = "%s"\n' "$(cat "$webhook")" | curl -fsS --max-time 20 -K - -H 'Content-Type: application/json' \
+      -d '{"content":"❌ サイトの日次バックアップに失敗しました。VPSの ~/backups/boyscout-tajimi/daily.log を確認してください。"}' || true
+  fi
+}
+trap finish EXIT
+
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups/boyscout-tajimi}"
 BACKUP_KEEP_DAYS=14
 
@@ -17,7 +30,6 @@ fi
 
 mkdir -p "$BACKUP_DIR"
 file="$BACKUP_DIR/db-$(date +%Y%m%d-%H%M%S).dump"
-trap 'rm -f -- "$file.tmp"' EXIT
 pg_dump --format=custom --no-owner --file="$file.tmp" --dbname="$DATABASE_URL"
 pg_restore --list "$file.tmp" > /dev/null
 mv -- "$file.tmp" "$file"
