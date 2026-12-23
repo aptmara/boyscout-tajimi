@@ -82,7 +82,7 @@
                           <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Z"></path>
                           <path d="M6 20a6 6 0 0 1 12 0"></path>
                         </svg>
-                        <%= item.unit %>
+                        <%= helpers.formatUnitLabel(item.unit) %>
                       </span>
                       <% } %>
                         <% if (item.category) { %>
@@ -139,7 +139,7 @@
                     </div>
 
                     <!-- Body -->
-                    <div class="prose max-w-none <%= item.content?.startsWith('<div class="word-article">') ? 'leading-normal' : 'prose-lg leading-relaxed' %>">
+                    <div class="prose max-w-none <%= item.content?.startsWith('<div class="word-article">') ? 'leading-normal' : 'prose-custom leading-relaxed' %>">
                       <%- item.content %>
                     </div>
 
@@ -162,7 +162,7 @@
                         </time></p>
                       <% } %>
                         <% if (item.unit) { %>
-                          <p>対象: <%= item.unit %>
+                          <p>対象: <%= helpers.formatUnitLabel(item.unit) %>
                           </p>
                           <% } %>
                             <% if (item.category) { %>

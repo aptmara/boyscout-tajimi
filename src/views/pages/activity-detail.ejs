@@ -45,7 +45,7 @@
               <div class="flex items-center gap-2 flex-wrap">
                 <% if (item.unit) { %>
                   <span class="badge badge--unit">
-                    <%= item.unit %>
+                    <%= helpers.formatUnitLabel(item.unit) %>
                   </span>
                   <% } %>
                     <% if (item.category) { %>

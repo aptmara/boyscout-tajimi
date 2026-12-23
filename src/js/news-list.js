@@ -305,7 +305,7 @@ function buildNewsDetailTemplate(item) {
               <nav id="news-toc-mobile-list" class="activity-toc-list mt-3"></nav>
             </details>
           </div>
-          <div class="prose max-w-none prose-lg leading-relaxed">${item.content || ''}</div>
+          <div class="prose max-w-none prose-custom leading-relaxed">${item.content || ''}</div>
           <div>
             <a href="${backLink}" class="return-link">← お知らせ一覧へ戻る</a>
           </div>
