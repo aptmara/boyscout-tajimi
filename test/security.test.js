@@ -14,9 +14,12 @@ const {
   sanitizePayload,
   sanitizePlainText,
 } = require('../src/server/utils/simple-sanitizer');
+const db = require('../src/server/database');
+const { deleteImages } = require('../src/server/utils/imageDownloader');
 const {
   authMiddleware,
   adminOnlyMiddleware,
+  createAuthStamp,
 } = require('../src/server/middleware/auth.middleware');
 
 function createResponseRecorder() {
@@ -52,7 +55,7 @@ test('isApiRequest detects mounted API routes from originalUrl', () => {
   }), false);
 });
 
-test('authMiddleware returns JSON 401 for API requests even when router is mounted', () => {
+test('authMiddleware returns JSON 401 for API requests even when router is mounted', async () => {
   const req = {
     path: '/audit-logs',
     baseUrl: '/api/admin',
@@ -61,7 +64,7 @@ test('authMiddleware returns JSON 401 for API requests even when router is mount
   };
   const res = createResponseRecorder();
 
-  authMiddleware(req, res, () => {
+  await authMiddleware(req, res, () => {
     throw new Error('next should not be called');
   });
 
@@ -138,4 +141,50 @@ test('sanitizePayload strips active content while preserving safe placeholders',
   assert.ok(!payload.content.includes('onerror'));
   assert.ok(!payload.content.includes('onclick'));
   assert.ok(!payload.content.includes('javascript:'));
+});
+
+test('sanitizePayload rejects javascript URLs hidden with control characters', () => {
+  for (const url of ['java\tscript:alert(1)', 'java\nscript:alert(1)', 'java\rscript:alert(1)', '\u0001javascript:alert(1)', ' \u0000java\tscript:alert(1)']) {
+    const { content } = sanitizePayload({ content: `<a href="${url}">x</a>` });
+    assert.equal(content, '<a>x</a>', JSON.stringify(url));
+  }
+  for (const url of ['https://example.com/a?b=1', 'mailto:a@example.com', '/news/1', '#top', 'news/1']) {
+    assert.equal(sanitizePayload({ content: `<a href="${url}">x</a>` }).content, `<a href="${url}">x</a>`);
+  }
+});
+
+test('deleteImages only deletes files inside uploads', async (t) => {
+  const publicDir = path.join(__dirname, '../public');
+  const inside = path.join(publicDir, 'uploads', `test-${process.pid}.webp`);
+  const outside = path.join(publicDir, `test-${process.pid}.txt`);
+  t.after(() => [inside, outside].forEach((file) => fs.rmSync(file, { force: true })));
+  fs.writeFileSync(inside, 'x');
+  fs.writeFileSync(outside, 'x');
+
+  await deleteImages([`/uploads/../${path.basename(outside)}`, `/uploads/${path.basename(inside)}`]);
+
+  assert.equal(fs.existsSync(outside), true);
+  assert.equal(fs.existsSync(inside), false);
+});
+
+test('authMiddleware rechecks the user in the database', async (t) => {
+  let rows;
+  t.mock.method(db, 'query', async () => ({ rows }));
+  const run = async () => {
+    const req = {
+      originalUrl: '/api/news',
+      session: { user: { id: 1, username: 'a', role: 'admin' }, authStamp: createAuthStamp('hash') },
+    };
+    const res = createResponseRecorder();
+    let passed = false;
+    await authMiddleware(req, res, () => { passed = true; });
+    return { passed, status: res.statusCode, user: req.session.user };
+  };
+
+  rows = [{ id: 1, username: 'a', password: 'hash', role: 'editor' }];
+  assert.deepEqual(await run(), { passed: true, status: null, user: { id: 1, username: 'a', role: 'editor' } });
+  rows = [{ id: 1, username: 'a', password: 'new-hash', role: 'admin' }];
+  assert.deepEqual(await run(), { passed: false, status: 401, user: undefined });
+  rows = [];
+  assert.deepEqual(await run(), { passed: false, status: 401, user: undefined });
 });

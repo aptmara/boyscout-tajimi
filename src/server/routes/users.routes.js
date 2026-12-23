@@ -2,12 +2,16 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const db = require('../database');
-const { authMiddleware, adminOnlyMiddleware } = require('../middleware/auth.middleware');
+const { authMiddleware, adminOnlyMiddleware, createAuthStamp } = require('../middleware/auth.middleware');
 const { logAudit, getClientIP } = require('../middleware/audit.middleware');
 
 // 全エンドポイントで認証＋管理者権限を要求
 router.use(authMiddleware);
 router.use(adminOnlyMiddleware);
+
+const MIN_PASSWORD_LENGTH = 12;
+const PASSWORD_LENGTH_ERROR = `パスワードは${MIN_PASSWORD_LENGTH}文字以上にしてください。`;
+const isValidPassword = (password) => typeof password === 'string' && password.length >= MIN_PASSWORD_LENGTH;
 
 /**
  * ユーザー一覧取得
@@ -35,6 +39,9 @@ router.post('/', async (req, res) => {
 
     if (!username || !password) {
         return res.status(400).json({ error: 'ユーザー名とパスワードは必須です。' });
+    }
+    if (!isValidPassword(password)) {
+        return res.status(400).json({ error: PASSWORD_LENGTH_ERROR });
     }
 
     const validRoles = ['admin', 'editor'];
@@ -82,6 +89,9 @@ router.put('/:id', async (req, res) => {
     if (!id || isNaN(Number(id))) {
         return res.status(400).json({ error: '無効なユーザーIDです。' });
     }
+    if (password && !isValidPassword(password)) {
+        return res.status(400).json({ error: PASSWORD_LENGTH_ERROR });
+    }
 
     try {
         // ユーザー存在確認
@@ -92,6 +102,7 @@ router.put('/:id', async (req, res) => {
 
         const updates = [];
         const params = [];
+        let newPasswordHash = null;
         let paramIndex = 1;
 
         if (username) {
@@ -108,16 +119,16 @@ router.put('/:id', async (req, res) => {
         }
 
         if (password) {
-            const hash = await bcrypt.hash(password, 12);
+            newPasswordHash = await bcrypt.hash(password, 12);
             updates.push(`password = $${paramIndex++}`);
-            params.push(hash);
+            params.push(newPasswordHash);
         }
 
         if (role) {
             const validRoles = ['admin', 'editor'];
             if (validRoles.includes(role)) {
                 // 自分自身の権限変更は禁止（誤って管理者権限を失うのを防ぐため）
-                if (req.session?.user?.id === Number(id) && role !== 'admin') {
+                if (String(req.session?.user?.id) === String(Number(id)) && role !== 'admin') {
                     return res.status(400).json({ error: '自分自身の管理者権限を外すことはできません。' });
                 }
 
@@ -143,6 +154,14 @@ router.put('/:id', async (req, res) => {
             `UPDATE admins SET ${updates.join(', ')} WHERE id = $${paramIndex}`,
             params
         );
+
+        // 自分のパスワード変更では、操作中のセッションだけログイン状態を維持する
+        if (newPasswordHash && String(req.session.user.id) === String(Number(id))) {
+            req.session.authStamp = createAuthStamp(newPasswordHash);
+            await new Promise((resolve, reject) => {
+                req.session.save((err) => (err ? reject(err) : resolve()));
+            });
+        }
 
         // 監査ログ
         await logAudit({
@@ -171,7 +190,8 @@ router.delete('/:id', async (req, res) => {
     }
 
     // 自分自身は削除不可
-    if (req.session?.user?.id === Number(id)) {
+    // PostgreSQLのBIGINTは文字列で返るため、文字列にそろえて比較する
+    if (String(req.session?.user?.id) === String(Number(id))) {
         return res.status(400).json({ error: '自分自身を削除することはできません。' });
     }
 

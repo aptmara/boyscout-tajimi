@@ -1,12 +1,47 @@
 const crypto = require('crypto');
+const db = require('../database.js');
 const { isApiRequest } = require('../utils/security-utils');
 
 /**
- * 基本認証ミドルウェア
- * セッションにユーザーがいるかチェック
+ * パスワード変更を検知するため、セッションに保存する照合値
  */
-const authMiddleware = (req, res, next) => {
-  if (req.session && req.session.user) return next();
+function createAuthStamp(passwordHash) {
+  return crypto.createHash('sha256').update(String(passwordHash)).digest('hex');
+}
+
+/**
+ * セッションのユーザーをDBと照合し、最新のユーザー名と権限を反映する
+ * 削除済み、またはパスワードが変更されたユーザーは未ログインとして扱う
+ */
+async function resolveSessionUser(req) {
+  const sessionUser = req.session?.user;
+  if (!sessionUser) return null;
+
+  const { rows } = await db.query(
+    'SELECT id, username, password, role FROM admins WHERE id = $1',
+    [sessionUser.id]
+  );
+  const admin = rows[0];
+  if (!admin || req.session.authStamp !== createAuthStamp(admin.password)) {
+    delete req.session.user;
+    delete req.session.authStamp;
+    return null;
+  }
+
+  req.session.user = { id: admin.id, username: admin.username, role: admin.role || 'admin' };
+  return req.session.user;
+}
+
+/**
+ * 基本認証ミドルウェア
+ * セッションのユーザーが現在も有効かチェック
+ */
+const authMiddleware = async (req, res, next) => {
+  try {
+    if (await resolveSessionUser(req)) return next();
+  } catch (err) {
+    return next(err);
+  }
   if (isApiRequest(req)) {
     return res.status(401).json({ error: 'Authentication required' });
   }
@@ -84,6 +119,8 @@ function webhookAuth(req, res, next) {
 }
 
 module.exports = {
+  createAuthStamp,
+  resolveSessionUser,
   authMiddleware,
   adminOnlyMiddleware,
   webhookAuth,

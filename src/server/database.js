@@ -162,15 +162,15 @@ if (useSqlite) {
     console.log(`[Startup] Checking admin seeding configuration...`);
     if (adminUser && adminPass) {
       try {
-        console.log(`[Startup] Initial admin configured. Checking if user '${adminUser}' exists...`);
-        const { rows } = await query(`SELECT 1 FROM admins WHERE username = $1`, [adminUser]);
+        console.log(`[Startup] Initial admin configured. Checking if any admin exists...`);
+        const { rows } = await query(`SELECT 1 FROM admins LIMIT 1`);
         if (rows.length === 0) {
-          console.log(`[Startup] Admin '${adminUser}' not found. Creating...`);
+          console.log(`[Startup] No admin found. Creating '${adminUser}'...`);
           const hash = await bcrypt.hash(adminPass, 12);
           await query(`INSERT INTO admins (username, password) VALUES ($1, $2)`, [adminUser, hash]);
           console.log(`[Startup] Admin user '${adminUser}' created successfully.`);
         } else {
-          console.log(`[Startup] Admin '${adminUser}' already exists. Skipping creation.`);
+          console.log(`[Startup] Admin already exists. Skipping creation.`);
         }
       } catch (e) {
         console.error('[Startup] Failed to seed admin user:', e);
@@ -410,15 +410,15 @@ if (useSqlite) {
     console.log(`[Startup] (PG) Checking admin seeding configuration...`);
     if (adminUser && adminPass) {
       try {
-        console.log(`[Startup] (PG) Initial admin configured. Checking if user '${adminUser}' exists...`);
-        const { rows } = await pool.query(`SELECT 1 FROM admins WHERE username = $1`, [adminUser]);
+        console.log(`[Startup] (PG) Initial admin configured. Checking if any admin exists...`);
+        const { rows } = await pool.query(`SELECT 1 FROM admins LIMIT 1`);
         if (rows.length === 0) {
-          console.log(`[Startup] (PG) Admin '${adminUser}' not found. Creating...`);
+          console.log(`[Startup] (PG) No admin found. Creating '${adminUser}'...`);
           const hash = await bcrypt.hash(adminPass, 12);
           await pool.query(`INSERT INTO admins (username, password) VALUES ($1, $2)`, [adminUser, hash]);
           console.log(`[Startup] (PG) Admin user '${adminUser}' created successfully.`);
         } else {
-          console.log(`[Startup] (PG) Admin '${adminUser}' already exists. Skipping creation.`);
+          console.log(`[Startup] (PG) Admin already exists. Skipping creation.`);
         }
       } catch (err) {
         console.error('[Startup] (PG) Failed to seed admin user:', err);

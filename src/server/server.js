@@ -185,6 +185,10 @@ app.use(express.urlencoded({ extended: true }));
 // but for now we apply globally and allow exclusion via route ordering or shim.
 // However, since we have a mix of API and View, we will use it with cookie: false (default uses session).
 const csrfProtection = csurf();
+// APIの参照系リクエストは検証対象外なので、匿名アクセスでセッションが作られないように除外する
+const apiCsrfProtection = (req, res, next) => (
+  ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? next() : csrfProtection(req, res, next)
+);
 
 // ------------------------------
 // 認証ミドルウェア
@@ -196,21 +200,21 @@ const { authMiddleware } = require('./middleware/auth.middleware.js');
 // ================================================================
 const newsRoutes = require('./routes/news.routes.js');
 // Webhookは上部で定義済み（グローバルボディパーサーより前）
-app.use('/api/news', csrfProtection, newsRoutes);
+app.use('/api/news', apiCsrfProtection, newsRoutes);
 
 // ================================================================
 // Activity API
 // ================================================================
 const activityRoutes = require('./routes/activity.routes.js');
 // Webhookは上部で定義済み（グローバルボディパーサーより前）
-app.use('/api/activities', csrfProtection, activityRoutes);
+app.use('/api/activities', apiCsrfProtection, activityRoutes);
 
 // ================================================================
 // Settings API
 // ================================================================
 const settingsRoutes = require('./routes/settings.routes.js');
 const { getPublicSettings } = require('./controllers/settings.controller.js');
-app.use('/api/settings', csrfProtection, settingsRoutes);
+app.use('/api/settings', apiCsrfProtection, settingsRoutes);
 // 既存フロントエンド資産は /api/public-settings を参照しているため、後方互換のために公開設定用エイリアスを追加
 app.get('/api/public-settings', getPublicSettings);
 
@@ -218,21 +222,21 @@ app.get('/api/public-settings', getPublicSettings);
 // Admin API (Backup, etc)
 // ================================================================
 const adminRoutes = require('./routes/admin.routes.js');
-app.use('/api/admin', csrfProtection, adminRoutes);
+app.use('/api/admin', apiCsrfProtection, adminRoutes);
 
 // ================================================================
 // Users Management API (Admin Only)
 // ================================================================
 const usersRoutes = require('./routes/users.routes.js');
-app.use('/api/users', csrfProtection, usersRoutes);
+app.use('/api/users', apiCsrfProtection, usersRoutes);
 
 // ================================================================
 // Auth API
 // ================================================================
 const authRoutes = require('./routes/auth.routes.js');
 // Login needs rate limit and CSRF
-app.use('/api/login', loginLimiter, csrfProtection);
-app.use('/api', csrfProtection, authRoutes); // Mount at /api to handle /api/login, /api/logout, etc.
+app.use('/api/login', loginLimiter, apiCsrfProtection);
+app.use('/api', apiCsrfProtection, authRoutes); // Mount at /api to handle /api/login, /api/logout, etc.
 
 // ================================================================
 
@@ -243,7 +247,7 @@ app.use('/api', csrfProtection, authRoutes); // Mount at /api to handle /api/log
 const contactRoutes = require('./routes/contact.routes.js');
 // Contact form is public POST. It needs CSRF.
 // Using session-based CSRF requires the user to visit the page strictly first to get a token.
-app.use('/api/contact', csrfProtection, contactRoutes);
+app.use('/api/contact', apiCsrfProtection, contactRoutes);
 
 // ------------------------------
 // Admin UI Routes

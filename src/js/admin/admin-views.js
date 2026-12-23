@@ -891,7 +891,7 @@
         </div>
         <div class="form-group">
           <label>パスワード${isEdit ? '（変更する場合のみ入力）' : ''}</label>
-          <input type="password" name="password" ${isEdit ? '' : 'required'} autocomplete="new-password">
+          <input type="password" name="password" ${isEdit ? '' : 'required'} minlength="12" placeholder="12文字以上" autocomplete="new-password">
         </div>
         <div class="form-group">
           <label>権限${existingUser?.isSelf ? ' <span class="text-xs text-gray-500">※自分自身の権限は変更できません</span>' : ''}</label>
@@ -969,9 +969,13 @@
       const { logs } = await res.json();
       const actionLabels = {
         activity_created: '活動記録を追加',
+        activity_updated: '活動記録を更新',
         activity_deleted: '活動記録を削除',
         news_created: 'お知らせを追加',
+        news_updated: 'お知らせを更新',
         news_deleted: 'お知らせを削除',
+        settings_updated: 'サイト設定を変更',
+        login: 'ログイン',
       };
       const formatDetails = (details) => {
         if (!details) return '-';

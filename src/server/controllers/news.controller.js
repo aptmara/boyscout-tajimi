@@ -122,9 +122,17 @@ const updateNews = asyncHandler(async (req, res) => {
   params.push(req.params.id);
   const sql = `UPDATE news SET ${setClauses.join(', ')} WHERE id = $${i}`;
 
-  const { rowCount } = await db.query(sql, params);
+  const updated = await withAuditTransaction({
+    action: 'news_updated',
+    username: req.session?.user?.username || 'unknown',
+    ipAddress: getClientIP(req),
+    details: JSON.stringify({ resource: 'news', id: req.params.id, title })
+  }, async (query) => {
+    const { rowCount } = await query(sql, params);
+    return rowCount > 0 ? { id: req.params.id } : null;
+  });
 
-  if (rowCount === 0) {
+  if (!updated) {
     return res.status(404).json({ error: 'News not found' });
   }
   res.json({ id: req.params.id, message: 'Updated' });

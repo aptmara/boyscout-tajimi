@@ -202,6 +202,7 @@ async function deleteImages(imagePaths) {
     if (!Array.isArray(imagePaths)) return;
 
     const PUBLIC_DIR = path.join(__dirname, '../../../public');
+    const UPLOADS_ROOT = path.join(PUBLIC_DIR, 'uploads') + path.sep;
 
     for (const imgPath of imagePaths) {
         // ローカルパスのみ対象（外部URLはスキップ）
@@ -210,6 +211,11 @@ async function deleteImages(imagePaths) {
 
         try {
             const fullPath = path.join(PUBLIC_DIR, imgPath);
+            // 「..」などで uploads の外を指すパスは削除しない
+            if (!fullPath.startsWith(UPLOADS_ROOT)) {
+                console.warn('[ImageDelete] Rejected path outside uploads');
+                continue;
+            }
             if (fs.existsSync(fullPath)) {
                 fs.unlinkSync(fullPath);
                 console.log(`[ImageDelete] Deleted: ${imgPath}`);
