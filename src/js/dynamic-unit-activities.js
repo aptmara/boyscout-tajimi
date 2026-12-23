@@ -86,12 +86,12 @@ function createActivityCard(activity) {
     return `
     <article class="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col h-full border border-gray-100 group">
         <a href="/activity/${activity.id}" class="block relative overflow-hidden aspect-video">
-            <img src="${imageUrl}" 
-                 alt="${activity.title}" 
+            <img src="${escapeText(imageUrl)}" 
+                 alt="${escapeText(activity.title)}" 
                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                  loading="lazy">
             <div class="absolute top-0 right-0 bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-                ${activity.category || '活動'}
+                ${escapeText(activity.category || '活動')}
             </div>
         </a>
         <div class="p-6 flex flex-col flex-grow">
@@ -101,11 +101,11 @@ function createActivityCard(activity) {
             </div>
             <h3 class="text-xl font-bold text-gray-800 mb-3 line-clamp-2 group-hover:text-green-600 transition-colors">
                 <a href="/activity/${activity.id}">
-                    ${activity.title}
+                    ${escapeText(activity.title)}
                 </a>
             </h3>
             <p class="text-gray-600 text-sm line-clamp-3 mb-4 flex-grow">
-                ${stripHtml(activity.content)}
+                ${escapeText(stripHtml(activity.content))}
             </p>
             <a href="/activity/${activity.id}" class="inline-flex items-center text-green-600 font-semibold hover:text-green-800 mt-auto">
                 詳しく見る 
@@ -114,6 +114,10 @@ function createActivityCard(activity) {
         </div>
     </article>
     `;
+}
+
+function escapeText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function stripHtml(html) {

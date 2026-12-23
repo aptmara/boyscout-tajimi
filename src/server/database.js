@@ -266,6 +266,12 @@ if (useSqlite) {
     lookup: lookupIPv4,
   });
 
+  // DBの再起動などで接続が切れてもプロセスを落とさない（次のクエリで再接続される）
+  pool.on('error', (err) => console.error('[pg] Idle connection error:', err.message));
+  pool.on('connect', (client) => {
+    client.on('error', (err) => console.error('[pg] Connection error:', err.message));
+  });
+
   query = (text, params) => pool.query(text, params);
   getClient = () => pool.connect();
 

@@ -322,7 +322,13 @@ function sanitizePlainText(value) {
 function sanitizePayload(payload, fields = ['title', 'content', 'category', 'unit']) {
   const sanitized = { ...payload };
   for (const field of fields) {
-    if (!sanitized[field] || typeof sanitized[field] !== 'string') continue;
+    if (field === 'unit' && Array.isArray(sanitized.unit)) {
+      sanitized.unit = sanitized.unit.map((unit) => (typeof unit === 'string' ? sanitizePlainText(unit) : ''));
+      continue;
+    }
+    // 文字列以外はサニタイズできないため、値がないものとして扱う
+    if (sanitized[field] != null && typeof sanitized[field] !== 'string') delete sanitized[field];
+    if (!sanitized[field]) continue;
     sanitized[field] = field === 'content'
       ? sanitizeHtml(sanitized[field])
       : sanitizePlainText(sanitized[field]);
@@ -330,7 +336,17 @@ function sanitizePayload(payload, fields = ['title', 'content', 'category', 'uni
   return sanitized;
 }
 
+/**
+ * 記事の画像URLとして保存できるのは、http(s)のURLと /uploads/ 内のパスだけ
+ */
+function isAllowedImageUrl(value) {
+  if (typeof value !== 'string') return false;
+  if (value.startsWith('/uploads/')) return !value.split('/').includes('..');
+  return /^https?:\/\//i.test(value) && URL.canParse(value);
+}
+
 module.exports = {
+  isAllowedImageUrl,
   escapeHtml,
   sanitizeHtml,
   sanitizePlainText,

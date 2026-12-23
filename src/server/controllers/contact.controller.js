@@ -63,7 +63,7 @@ const handleContactForm = async (req, res) => {
       typeof message === 'string' ? message.trim() : '',
       clientIP
     ]);
-    console.log(`[Contact] 新規お問い合わせ: name="${trimmedName}", ip=${clientIP}`);
+    console.log('[Contact] 新規お問い合わせを保存しました');
   } catch (dbErr) {
     console.error('Failed to save contact to database:', dbErr);
     // Continue process or return error? 

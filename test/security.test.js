@@ -10,7 +10,9 @@ const {
   extractGoogleMapsEmbedUrl,
   buildGoogleMapsEmbedHtml,
 } = require('../src/server/utils/security-utils');
+const { generateFullJsonLD } = require('../src/server/utils/seo-helpers');
 const {
+  isAllowedImageUrl,
   sanitizePayload,
   sanitizePlainText,
 } = require('../src/server/utils/simple-sanitizer');
@@ -187,4 +189,30 @@ test('authMiddleware rechecks the user in the database', async (t) => {
   assert.deepEqual(await run(), { passed: false, status: 401, user: undefined });
   rows = [];
   assert.deepEqual(await run(), { passed: false, status: 401, user: undefined });
+});
+
+test('sanitizePayload drops values it cannot sanitize', () => {
+  const script = '<script>alert(1)</script>';
+  const payload = sanitizePayload({ title: [script], content: [script], category: { a: script }, unit: ['cub', `boy${script}`] });
+  assert.equal(payload.title, undefined);
+  assert.equal(payload.content, undefined);
+  assert.equal(payload.category, undefined);
+  assert.deepEqual(payload.unit, ['cub', 'boy']);
+  assert.equal(sanitizePayload({ category: null }).category, null);
+});
+
+test('JSON-LD cannot close its script element', () => {
+  const name = '</script><script>alert(1)</script>';
+  const json = generateFullJsonLD('/news/1', {}, [{ name, url: '/news/1' }]);
+  assert.ok(!json.includes('<'));
+  assert.ok(JSON.stringify(JSON.parse(json)).includes(name));
+});
+
+test('isAllowedImageUrl accepts only http(s) and uploads paths', () => {
+  for (const url of ['https://example.com/a.jpg', 'http://example.com/a.jpg', '/uploads/webhook/a.webp']) {
+    assert.equal(isAllowedImageUrl(url), true, url);
+  }
+  for (const url of ['javascript:alert(1)', 'data:text/html,x', '/uploads/../../.env', '/etc/passwd', '"><script>', '', null, {}]) {
+    assert.equal(isAllowedImageUrl(url), false, String(url));
+  }
 });

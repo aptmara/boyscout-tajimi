@@ -12,8 +12,6 @@ const login = asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'Username and password are required' });
   }
 
-  console.log('Login attempt for:', username);
-
   const { rows } = await db.query(
     'SELECT id, username, password, role FROM admins WHERE username = $1',
     [username]
@@ -21,14 +19,15 @@ const login = asyncHandler(async (req, res) => {
   const admin = rows[0];
 
   if (!admin) {
-    console.log('Login failed: User not found:', username);
-    await logAudit({ action: 'login', username: String(username).slice(0, 100), ipAddress: getClientIP(req), status: 'failed' });
+    // 入力欄を間違えたパスワードが残らないように、存在しないユーザー名は記録しない
+    console.log('Login failed: User not found');
+    await logAudit({ action: 'login', username: '(未登録のユーザー名)', ipAddress: getClientIP(req), status: 'failed' });
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
   const match = await bcrypt.compare(password, admin.password);
   if (!match) {
-    console.log('Login failed: Password mismatch for:', username);
+    console.log('Login failed: Password mismatch');
     await logAudit({ action: 'login', username: admin.username, ipAddress: getClientIP(req), status: 'failed' });
     return res.status(401).json({ error: 'Invalid credentials' });
   }
@@ -39,7 +38,6 @@ const login = asyncHandler(async (req, res) => {
     return res.status(500).json({ error: 'Server misconfiguration: No session' });
   }
 
-  console.log('Regenerating session for user:', admin.username);
   req.session.regenerate((err) => {
     if (err) {
       console.error('Session regeneration failed:', err);
@@ -48,7 +46,7 @@ const login = asyncHandler(async (req, res) => {
 
     req.session.user = { id: admin.id, username: admin.username, role: admin.role || 'admin' };
     req.session.authStamp = createAuthStamp(admin.password);
-    console.log('Session regenerated successfully. User logged in:', admin.username, 'role:', admin.role);
+    console.log('Login successful');
 
     req.session.save(async (saveErr) => {
       if (saveErr) {

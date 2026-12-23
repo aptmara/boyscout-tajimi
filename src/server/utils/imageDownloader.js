@@ -6,6 +6,7 @@ const { promisify } = require('util');
 const stream = require('stream');
 const pipeline = promisify(stream.pipeline);
 const sharp = require('sharp'); // Image processing
+const { isAllowedImageUrl } = require('./simple-sanitizer');
 
 // 保存先ディレクトリ
 const UPLOAD_DIR = path.join(__dirname, '../../../public/uploads/webhook');
@@ -181,7 +182,7 @@ async function processImages(images) {
             if (typeof img === 'string') {
                 // 従来のURL形式（後方互換）
                 const result = await downloadImage(img);
-                if (result) results.push(result);
+                if (isAllowedImageUrl(result)) results.push(result);
             } else if (img && typeof img === 'object' && img.data) {
                 // 新しいBase64形式
                 const result = await saveBase64Image(img);
