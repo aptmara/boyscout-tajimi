@@ -51,7 +51,7 @@
     "session-file-store": "^1.5.0",
     "sharp": "^0.35.6",
     "sqlite3": "^6.0.1",
-    "tailwindcss": "^3.4.3"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "browserslist": "^4.24.0",
