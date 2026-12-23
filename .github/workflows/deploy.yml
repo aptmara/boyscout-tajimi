@@ -27,7 +27,7 @@ jobs:
       - name: 📦 Node.jsセットアップ
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: '.node-version'
           cache: 'npm'
 
       - name: 📦 依存関係インストール
@@ -103,30 +103,6 @@ jobs:
               echo "=========================================="
               
               cd /var/www/boyscout-tajimi
-
-              # 更新の自動化に必要なVPSの構成を確認する（読み取りのみ。失敗しても続行）
-              {
-                echo "🔎 VPSの構成"
-                echo "   node: $(node -v) ($(readlink -f "$(command -v node)"))"
-                echo "   pm2: $(command -v pm2)"
-                # pm2 jlist には秘密情報が含まれるため、必要な項目だけを出力する
-                pm2 jlist | node -e '
-                  const text = require("fs").readFileSync(0, "utf8");
-                  const app = JSON.parse(text.slice(text.indexOf("[{"))).find((p) => p.name === "boyscout-tajimi");
-                  const { exec_interpreter, node_version, pm_exec_path } = app.pm2_env;
-                  console.log("   app:", JSON.stringify({ exec_interpreter, node_version, pm_exec_path }));
-                '
-                echo "   PM2の自動起動: $(systemctl is-enabled pm2-deploy 2>/dev/null || echo 未設定)"
-                echo "   OSの自動更新: $(systemctl is-enabled unattended-upgrades 2>/dev/null || echo 未設定)"
-                apt-config dump | grep -E '^(APT::Periodic::Unattended-Upgrade|Unattended-Upgrade::Automatic-Reboot)' | sed 's/^/   /'
-                if sudo -n true 2>/dev/null; then echo "   sudo: パスワード不要"; else echo "   sudo: パスワード必要"; fi
-              } || true
-
-              # 依存パッケージが必要とする版より古い場合は、何も変更せずに中止する
-              if ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 20 || (a === 20 && b >= 17) ? 0 : 1)'; then
-                echo "❌ Node.js 20.17 以上が必要です (現在: $(node -v))。VPSのNode.jsを更新してください。"
-                exit 1
-              fi
 
               NPM_CI_FAILED=0
               DEPS_CHANGED=0
@@ -218,12 +194,33 @@ jobs:
                 DEPS_CHANGED=1
                 echo "   ℹ️ 依存関係定義の変更を検出しました"
               fi
+              # .node-version の系列の最新版を、deployユーザー内に配置する（ここで失敗した場合は何も変更せずに中止）
+              NODE_ROOT="$HOME/.local/share/boyscout-tajimi/node"
+              SYSTEM_PATH="$PATH"
+              PREVIOUS_NODE="$(readlink "$NODE_ROOT/active" || true)"
+              NODE_MAJOR="$(git show origin/main:.node-version | tr -d '[:space:]')"
+              NODE_DIST="https://nodejs.org/dist/latest-v$NODE_MAJOR.x"
+              NODE_SUM="$(curl -fsSL --max-time 30 "$NODE_DIST/SHASUMS256.txt" | grep -E ' node-v[0-9.]+-linux-x64\.tar\.gz$')"
+              NODE_ARCHIVE="${NODE_SUM##* }"
+              NODE_DIR="$NODE_ROOT/${NODE_ARCHIVE%.tar.gz}"
+              if [[ ! -x "$NODE_DIR/bin/node" ]]; then
+                mkdir -p "$NODE_ROOT"
+                NODE_STAGE="$(mktemp -d "$NODE_ROOT/install.XXXXXX")"
+                trap 'rm -rf -- "${WORD_STAGE:-}" "${WORD_DEPS:-}" "${NODE_STAGE:-}"' EXIT
+                curl -fsSL --max-time 180 "$NODE_DIST/$NODE_ARCHIVE" -o "$NODE_STAGE/$NODE_ARCHIVE"
+                (cd "$NODE_STAGE" && echo "$NODE_SUM" | sha256sum -c - && tar -xzf "$NODE_ARCHIVE")
+                rm -rf -- "$NODE_DIR"
+                mv -- "$NODE_STAGE/${NODE_ARCHIVE%.tar.gz}" "$NODE_DIR"
+              fi
+              "$NODE_DIR/bin/node" -v
+
               # ここから先で失敗したら、直前のコミットに戻して再起動する
               rollback() {
                 trap - ERR
                 set +e
                 echo "   ⏪ 直前のコミット ($CURRENT_COMMIT_SHORT) へロールバックします"
                 git reset --hard "$CURRENT_COMMIT"
+                export PATH="${PREVIOUS_NODE:+$PREVIOUS_NODE/bin:}$SYSTEM_PATH"
                 npm ci --omit=dev
                 npm run build
                 pm2 restart boyscout-tajimi --update-env
@@ -233,6 +230,8 @@ jobs:
               }
               trap rollback ERR
               git reset --hard origin/main
+              # PM2は npm start を実行し、サーバーの node は PATH から選ばれる（--update-env で反映）
+              export PATH="$NODE_DIR/bin:$SYSTEM_PATH"
               NEW_COMMIT=$(git rev-parse --short HEAD)
               echo "   ✅ 更新完了: $CURRENT_COMMIT_SHORT → $NEW_COMMIT"
               
@@ -287,7 +286,19 @@ jobs:
               fi
 
               node tools/verify-word-webhook.js
+
+              # サーバーが指定した版のNode.jsで動いていることを確認する
+              for pid in $(pgrep -u "$(id -u)" -f 'src/server/server\.js'); do
+                readlink "/proc/$pid/exe" || true
+              done | grep -Fx "$(readlink -f "$NODE_DIR/bin/node")" | head -n 1
               trap - ERR
+
+              # OSの再起動後も同じPATHで起動するように保存し、前回と今回以外のNode.jsを削除する
+              ln -sfn "$NODE_DIR" "$NODE_ROOT/active"
+              pm2 save
+              for dir in "$NODE_ROOT"/node-v*; do
+                [[ "$dir" = "$NODE_DIR" || "$dir" = "$PREVIOUS_NODE" ]] || rm -rf -- "$dir"
+              done
               
               DEPLOY_TIME=$(date '+%Y-%m-%d %H:%M:%S')
               echo ""
