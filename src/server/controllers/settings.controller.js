@@ -2,6 +2,8 @@ const db = require('../database.js');
 const SITE_CONFIG = require('../utils/siteConfigKeys.js');
 const fs = require('fs');
 const path = require('path');
+const sharp = require('sharp');
+const { getClientIP, logAudit } = require('../middleware/audit.middleware');
 const {
   buildGoogleMapsEmbedHtml,
   extractGoogleMapsEmbedUrl,
@@ -111,7 +113,7 @@ const updateSettings = asyncHandler(async (req, res) => {
     await client.query('BEGIN');
 
     const allowedKeys = new Set(Object.keys(SITE_CONFIG.KEYS));
-    let updatedCount = 0;
+    const updatedKeys = [];
 
     for (const [key, value] of Object.entries(body)) {
       if (typeof key !== 'string' || !key.length) {
@@ -134,11 +136,19 @@ const updateSettings = asyncHandler(async (req, res) => {
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
         [key, val]
       );
-      updatedCount++;
+      updatedKeys.push(key);
+    }
+
+    if (updatedKeys.length > 0) {
+      await client.query(
+        `INSERT INTO audit_logs (action, username, ip_address, details, status, created_at)
+         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP)`,
+        ['settings_updated', req.session?.user?.username || 'unknown', getClientIP(req), JSON.stringify({ keys: updatedKeys }), 'success']
+      );
     }
 
     await client.query('COMMIT');
-    console.log(`[updateSettings] Successfully updated ${updatedCount} settings.`);
+    console.log(`[updateSettings] Successfully updated ${updatedKeys.length} settings.`);
 
     // 常にJSONを返す（SPA管理画面用）
     return res.status(200).json({ ok: true, message: 'Settings updated successfully' });
@@ -161,6 +171,18 @@ const uploadImage = asyncHandler(async (req, res) => {
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
+  // GPSなどのメタデータを除くため、向きを補正して同じ形式で保存し直す
+  try {
+    const image = await sharp(await fs.promises.readFile(req.file.path), { animated: true })
+      .autoOrient()
+      .toBuffer();
+    await fs.promises.writeFile(req.file.path, image);
+  } catch (err) {
+    console.error('[uploadImage] Image processing failed:', err.message);
+    await fs.promises.unlink(req.file.path);
+    return res.status(400).json({ error: 'invalid_image', message: '画像を処理できませんでした。別の画像をお試しください。' });
+  }
+
   // ファイルのURLパスを生成 (例: /uploads/filename.jpg)
   const fileUrl = `/uploads/${req.file.filename}`;
   const key = req.body.key; // 設定キー（例: 'index_hero_image_url'）
@@ -177,6 +199,12 @@ const uploadImage = asyncHandler(async (req, res) => {
     } finally {
       client.release();
     }
+    await logAudit({
+      action: 'settings_updated',
+      username: req.session?.user?.username || 'unknown',
+      ipAddress: getClientIP(req),
+      details: JSON.stringify({ keys: [key] })
+    });
   }
 
   return res.status(200).json({ ok: true, url: fileUrl, key: key });

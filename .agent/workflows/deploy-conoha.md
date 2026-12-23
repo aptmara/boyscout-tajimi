@@ -54,11 +54,11 @@ ufw status
 
 ## Part 2: 必須ソフトウェアのインストール
 
-### 2.1 Node.js (v20 LTS) のインストール
+### 2.1 Node.js (v24 LTS) のインストール
 
 ```bash
 # NodeSourceリポジトリを追加
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 
 # Node.jsをインストール
 apt install -y nodejs

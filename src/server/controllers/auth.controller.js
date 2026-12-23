@@ -1,5 +1,7 @@
 const bcrypt = require('bcrypt');
 const db = require('../database.js');
+const { createAuthStamp, resolveSessionUser } = require('../middleware/auth.middleware');
+const { logAudit, getClientIP } = require('../middleware/audit.middleware');
 
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
@@ -20,12 +22,14 @@ const login = asyncHandler(async (req, res) => {
 
   if (!admin) {
     console.log('Login failed: User not found:', username);
+    await logAudit({ action: 'login', username: String(username).slice(0, 100), ipAddress: getClientIP(req), status: 'failed' });
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
   const match = await bcrypt.compare(password, admin.password);
   if (!match) {
     console.log('Login failed: Password mismatch for:', username);
+    await logAudit({ action: 'login', username: admin.username, ipAddress: getClientIP(req), status: 'failed' });
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
@@ -43,13 +47,15 @@ const login = asyncHandler(async (req, res) => {
     }
 
     req.session.user = { id: admin.id, username: admin.username, role: admin.role || 'admin' };
+    req.session.authStamp = createAuthStamp(admin.password);
     console.log('Session regenerated successfully. User logged in:', admin.username, 'role:', admin.role);
 
-    req.session.save((saveErr) => {
+    req.session.save(async (saveErr) => {
       if (saveErr) {
         console.error('Session save failed:', saveErr);
         return res.status(500).json({ error: 'Login failed: Session save error' });
       }
+      await logAudit({ action: 'login', username: admin.username, ipAddress: getClientIP(req) });
       res.json({ message: 'Login successful' });
     });
   });
@@ -69,12 +75,13 @@ const logout = asyncHandler(async (req, res) => {
   res.json({ message: 'Logout successful' });
 });
 
-const getSession = (req, res) => {
-  if (req.session && req.session.user) {
-    return res.json({ loggedIn: true, user: req.session.user });
+const getSession = asyncHandler(async (req, res) => {
+  const user = await resolveSessionUser(req);
+  if (user) {
+    return res.json({ loggedIn: true, user });
   }
   return res.json({ loggedIn: false });
-};
+});
 
 module.exports = {
   login,

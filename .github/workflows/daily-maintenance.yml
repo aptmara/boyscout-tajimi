@@ -1,0 +1,40 @@
+# VPS上でDBのバックアップと、保存期間を過ぎたお問い合わせの削除を毎日実行する
+# 公開リポジトリのため、バックアップはVPSに置き、GitHubには保存しない
+name: Daily Maintenance
+
+on:
+  schedule:
+    - cron: '17 18 * * *' # 毎日 3:17 (日本時間)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🗄️ バックアップと期限切れデータの削除
+        env:
+          SSH_KEY_BASE64: ${{ secrets.VPS_SSH_KEY_BASE64 }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          (umask 077; printf '%s' "$SSH_KEY_BASE64" | tr -d '\r\n ' | base64 -d > ~/.ssh/deploy_key)
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o ConnectTimeout=30 "deploy@$VPS_HOST" \
+            'bash -l /var/www/boyscout-tajimi/tools/daily-maintenance.sh'
+
+      - name: ❌ 失敗通知 (Discord)
+        if: failure()
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          jq -n --arg description "[Actions ログを確認](${RUN_URL})" \
+            '{embeds: [{title: "❌ 日次バックアップ失敗", description: $description, color: 15158332}]}' |
+            curl -s -X POST "$DISCORD_WEBHOOK" -H "Content-Type: application/json" --data-binary @- || true
+
+      - name: 🧹 クリーンアップ
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

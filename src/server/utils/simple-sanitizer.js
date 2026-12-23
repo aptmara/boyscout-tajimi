@@ -69,7 +69,10 @@ function getAttributes(rawAttributes) {
 }
 
 function isSafeUrl(value, allowedSchemes, { allowDataImage = false } = {}) {
-  const normalized = String(value || '').trim();
+  // ブラウザのURL解析と同じく、タブ・改行と前後の制御文字を除いてからスキームを判定する
+  const normalized = String(value || '')
+    .replace(/[\t\n\r]/g, '')
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '');
   if (!normalized) return false;
 
   if (normalized.startsWith('#')

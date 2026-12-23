@@ -163,7 +163,7 @@ const createActivity = asyncHandler(async (req, res) => {
          VALUES($1, $2, $3, $4, $5, $6, $7, COALESCE($6, CURRENT_TIMESTAMP))
          RETURNING id`
       : `INSERT INTO activities(title, content, category, unit, tags, activity_date, image_urls, display_date)
-         VALUES($1, $2, $3, $4, $5::jsonb, $6, $7::jsonb, COALESCE($6, CURRENT_TIMESTAMP))
+         VALUES($1, $2, $3, $4, $5::jsonb, $6::date, $7::jsonb, COALESCE($6::date, CURRENT_TIMESTAMP))
          RETURNING id`;
     const { rows } = await query(sql, [
       title, content, category, uni, JSON.stringify(tgs), activity_date, JSON.stringify(urls)
@@ -186,15 +186,7 @@ const updateActivity = asyncHandler(async (req, res) => {
     category: category,
     unit: normalizeUnits(unit),
     activity_date: activity_date,
-    display_date: activity_date || undefined // Will be set to activity_date if provided. Note: complex logic if we want fallback to created_at requires DB fetch first or COALESCE in SQL. Let's handle it in SQL or assume if activity_date is set, display_date is it.
   };
-
-  // Logic fix: display_date should update if activity_date is updated. 
-  // But if activity_date is cleared (null), it should fallback to created_at.
-  // Ideally we use a trigger, but for now let's set it in SQL logic or calculate it.
-  // Simplest is: if activity_date is provided, use it. If not provided (undefined), don't touch.
-  // If explicitly set to null, we need to know created_at. 
-  // Since we don't fetch, let's just assume typically users update activity_date to a value.
   if (activity_date) {
     updates.display_date = activity_date;
   }
@@ -213,6 +205,10 @@ const updateActivity = asyncHandler(async (req, res) => {
     setClauses.push(`${key} = $${i++}`);
     params.push(value);
   }
+  // 活動日がない場合は作成日時を表示日にする
+  if (!activity_date) {
+    setClauses.push('display_date = created_at');
+  }
 
   if (setClauses.length === 0) {
     return res.status(400).json({ error: 'No update fields provided' });
@@ -221,9 +217,17 @@ const updateActivity = asyncHandler(async (req, res) => {
   params.push(req.params.id);
   const sql = `UPDATE activities SET ${setClauses.join(', ')} WHERE id = $${i}`;
 
-  const { rowCount } = await db.query(sql, params);
+  const updated = await withAuditTransaction({
+    action: 'activity_updated',
+    username: req.session?.user?.username || 'unknown',
+    ipAddress: getClientIP(req),
+    details: JSON.stringify({ resource: 'activity', id: req.params.id, title })
+  }, async (query) => {
+    const { rowCount } = await query(sql, params);
+    return rowCount > 0 ? { id: req.params.id } : null;
+  });
 
-  if (rowCount === 0) {
+  if (!updated) {
     return res.status(404).json({ error: 'Activity not found' });
   }
   res.json({ id: req.params.id, message: 'Updated' });

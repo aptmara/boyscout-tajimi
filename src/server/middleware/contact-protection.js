@@ -48,11 +48,7 @@ setInterval(cleanupOldEntries, RATE_LIMIT_CONFIG.cleanupInterval);
  * IPアドレスを取得（プロキシ対応）
  */
 function getClientIP(req) {
-    const forwarded = req.headers['x-forwarded-for'];
-    if (forwarded) {
-        // 複数のIPがある場合、最初のものを使用
-        return forwarded.split(',')[0].trim();
-    }
+    // X-Forwarded-For の先頭は送信者が偽装できるため、trust proxy を反映した req.ip を使う
     return req.ip || req.connection?.remoteAddress || 'unknown';
 }
 

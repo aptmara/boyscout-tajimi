@@ -96,7 +96,7 @@ graph TD
 ## 💻 セットアップ & 開発ガイド
 
 ### 1. 前提条件
-*   Node.js `v18.0.0` 以上
+*   Node.js `v20.17.0` 以上（推奨: v24）
 *   npm `v9.0.0` 以上
 
 ### 2. インストール
@@ -126,7 +126,7 @@ SESSION_SECRET=your_super_secret_session_key_CHANGE_ME
 
 # 初回管理者セットアップ (db:setup実行時に作成されます)
 INITIAL_ADMIN_USERNAME=admin
-INITIAL_ADMIN_PASSWORD=password123
+INITIAL_ADMIN_PASSWORD=推測されにくいパスワードに変更
 ```
 
 ### 4. 初期化と起動
