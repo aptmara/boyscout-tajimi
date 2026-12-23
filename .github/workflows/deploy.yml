@@ -89,12 +89,13 @@ jobs:
 
       - name: 🚀 VPSへデプロイ
         id: deploy
+        # 'bash -l -s' を明示し、ログイン時の案内文（IPアドレスを含む）を公開ログに出さない
         run: |
           ssh -i ~/.ssh/deploy_key \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=no \
             -o ConnectTimeout=30 \
-            deploy@${{ secrets.VPS_HOST }} << 'ENDSSH'
+            deploy@${{ secrets.VPS_HOST }} 'bash -l -s' << 'ENDSSH'
               set -euo pipefail
               
               echo "=========================================="
@@ -102,6 +103,24 @@ jobs:
               echo "=========================================="
               
               cd /var/www/boyscout-tajimi
+
+              # 更新の自動化に必要なVPSの構成を確認する（読み取りのみ。失敗しても続行）
+              {
+                echo "🔎 VPSの構成"
+                echo "   node: $(node -v) ($(readlink -f "$(command -v node)"))"
+                echo "   pm2: $(command -v pm2)"
+                # pm2 jlist には秘密情報が含まれるため、必要な項目だけを出力する
+                pm2 jlist | node -e '
+                  const text = require("fs").readFileSync(0, "utf8");
+                  const app = JSON.parse(text.slice(text.indexOf("[{"))).find((p) => p.name === "boyscout-tajimi");
+                  const { exec_interpreter, node_version, pm_exec_path } = app.pm2_env;
+                  console.log("   app:", JSON.stringify({ exec_interpreter, node_version, pm_exec_path }));
+                '
+                echo "   PM2の自動起動: $(systemctl is-enabled pm2-deploy 2>/dev/null || echo 未設定)"
+                echo "   OSの自動更新: $(systemctl is-enabled unattended-upgrades 2>/dev/null || echo 未設定)"
+                apt-config dump | grep -E '^(APT::Periodic::Unattended-Upgrade|Unattended-Upgrade::Automatic-Reboot)' | sed 's/^/   /'
+                if sudo -n true 2>/dev/null; then echo "   sudo: パスワード不要"; else echo "   sudo: パスワード必要"; fi
+              } || true
 
               # 依存パッケージが必要とする版より古い場合は、何も変更せずに中止する
               if ! node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 20 || (a === 20 && b >= 17) ? 0 : 1)'; then
